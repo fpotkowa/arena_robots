@@ -20,12 +20,13 @@ from launch_ros.actions import Node
 
 def generate_launch_description():
     robot_share = get_package_share_directory('arena_robots')
-    go1_dir = os.path.join(robot_share, 'robots', 'go1')
+    g1_dir = os.path.join(robot_share, 'robots', 'g1')
 
-    description_path = os.path.join(go1_dir, 'urdf', 'go1.urdf.xacro')
-    joints_map = os.path.join(go1_dir, 'champ', 'joints.yaml')
-    links_map = os.path.join(go1_dir, 'champ', 'links.yaml')
-    gait_config = os.path.join(go1_dir, 'champ', 'gait.yaml')
+    description_path = os.path.join(g1_dir, 'urdf', 'g1.urdf.xacro')
+    weights_path = os.path.join(g1_dir, 'policy', 'motion.pt')
+    # joints_map = os.path.join(g1_dir, 'champ', 'joints.yaml')
+    # links_map = os.path.join(g1_dir, 'champ', 'links.yaml')
+    # gait_config = os.path.join(g1_dir, 'champ', 'gait.yaml')
 
     use_sim_time = LaunchConfiguration('use_sim_time')
 
@@ -39,48 +40,50 @@ def generate_launch_description():
     # joint_states (joint_state_broadcaster) and odom TF (pose_to_tf from the sim
     # pose), so this only publishes joint control; foot contacts and odom TF are
     # left off to avoid double-publishing.
-    quadruped_controller = Node(
-        package='champ_base',
-        executable='quadruped_controller_node',
+    policy_node = Node(
+        package='arena_robots',
+        executable='policy_node.py',
         output='screen',
         parameters=[
             {'use_sim_time': use_sim_time},
-            {'gazebo': True},
-            {'publish_joint_states': False},
-            {'publish_joint_control': True},
-            {'publish_foot_contacts': False},
-            {'publish_odom_tf': False},
-            {'joint_controller_topic': 'joint_group_position_controller/joint_trajectory'},
+            {'weights_path': weights_path},
+            # {'gazebo': True},
+            # {'publish_joint_states': False},
+            # {'publish_joint_control': True},
+            # {'publish_foot_contacts': False},
+            # {'publish_odom_tf': False},
+            #  {'joint_controller_topic': 'joint_group_position_controller/joint_trajectory'},
             urdf,
-            joints_map,
-            links_map,
-            gait_config,
+            # joints_map,
+            # links_map,
+            # gait_config,
         ],
         remappings=[('cmd_vel/smooth', 'cmd_vel')],
     )
 
     # Body-velocity / odometry estimate from the gait state. Publishes `odom` for
     # nav; TF fusion (robot_localization EKF) is intentionally deferred to tuning.
-    state_estimator = Node(
-        package='champ_base',
-        executable='state_estimation_node',
-        output='screen',
-        parameters=[
-            {'use_sim_time': use_sim_time},
-            {'orientation_from_imu': False},
-            urdf,
-            joints_map,
-            links_map,
-            gait_config,
-        ],
-    )
+
+    # state_estimator = Node(
+    #     package='champ_base',
+    #     executable='state_estimation_node',
+    #     output='screen',
+    #     parameters=[
+    #         {'use_sim_time': use_sim_time},
+    #         {'orientation_from_imu': False},
+    #         urdf,
+    #         joints_map,
+    #         links_map,
+    #         gait_config,
+    #     ],
+    # )
 
     return LaunchDescription(
         [
             declare_namespace,
             declare_base_frame,
             declare_use_sim_time,
-            quadruped_controller,
-            state_estimator,
+            policy_node,
+            #state_estimator,
         ]
     )
