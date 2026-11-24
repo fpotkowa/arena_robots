@@ -13,6 +13,12 @@ mounts:
     rpy: [3.141592653589793, 0.05112069379091391, 0]
     accepts: [lidar]
     frame: lidar
+  pelvis:
+    parent: pelvis
+    xyz: [0, 0, 0]
+    rpy: [ 0, 0, 0 ]
+    accepts: [ imu ]
+
 defaults:
   camera:
     - variant: d435_depth
@@ -22,3 +28,7 @@ defaults:
     - variant: arena_default_3d
       mount: top
       overrides: {material: grey}
+  imu:
+    - variant: arena_default
+      mount: imu
+      # params: { frame: imu_sensor_link }

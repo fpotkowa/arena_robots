@@ -3,7 +3,7 @@ priority: 2
 base_frame: base
 z_offset: 0.79
 mass:
-  base_kg: 34.39
+  base_kg: 34.134
 sensors:
   # order = assembly defaults render order (order-sensitive test!)
   - name: head_camera_info
@@ -31,12 +31,16 @@ sensors:
     topic: ${namespace}/lidar/points
     frame: lidar
     sensor: gpu_lidar
+  - name: imu
+    type: imu
+    topic: ${namespace}/imu/data
 control:
   mode: ros2_control
   config: package://arena_robots/robots/g1/control.yaml
   controllers:
     - joint_state_broadcaster
     - joint_group_position_controller
+    - leg_position_controller
   # No CHAMP for bipeds yet; the JTC holds the standing pose.
   # Walking sidecar (future bipedal CHAMP) is a follow-up.
   cmd_vel_topic: cmd_vel_stamped
