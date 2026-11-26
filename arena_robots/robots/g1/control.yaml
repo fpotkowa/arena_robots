@@ -32,7 +32,7 @@ leg_position_controller:
       - right_ankle_pitch_joint
       - right_ankle_roll_joint
 
-    command_interfaces:
+    command_interfaces: # brauchen wir das ???
       - position
     state_interfaces:
       - position

@@ -30,5 +30,5 @@ defaults:
       overrides: {material: grey}
   imu:
     - variant: arena_default
-      mount: imu
+      mount: pelvis
       # params: { frame: imu_sensor_link }

@@ -34,6 +34,8 @@ sensors:
   - name: imu
     type: imu
     topic: ${namespace}/imu/data
+    frame: imu_sensor_link
+    sensor: imu_sensor
 control:
   mode: ros2_control
   config: package://arena_robots/robots/g1/control.yaml
