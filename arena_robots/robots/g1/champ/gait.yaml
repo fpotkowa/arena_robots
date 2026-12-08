@@ -1,6 +1,5 @@
 /**:
   ros__parameters:
-    # Provisional for the upcoming bipedal CHAMP; schema may change
     gait:
       nominal_height: 0.79
       com_x_translation: 0.0

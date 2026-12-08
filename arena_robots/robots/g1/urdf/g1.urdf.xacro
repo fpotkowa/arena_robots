@@ -49,7 +49,6 @@
     </plugin>
   </gazebo>
 
-  <!-- Foot friction: ankle_roll links carry the foot contact spheres. -->
   <xacro:macro name="foot_friction" params="side prefix">
     <gazebo reference="${prefix}${side}_ankle_roll_link">
       <mu1>0.8</mu1>

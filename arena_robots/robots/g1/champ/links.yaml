@@ -1,6 +1,5 @@
 /**:
   ros__parameters:
-    # Provisional for the upcoming bipedal CHAMP; schema may change
     links_map:
       base: base
       left_leg:

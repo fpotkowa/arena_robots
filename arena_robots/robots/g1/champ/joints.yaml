@@ -1,6 +1,5 @@
 /**:
   ros__parameters:
-    # Provisional for the upcoming bipedal CHAMP; schema may change
     joints_map:
       left_leg:
         - left_hip_pitch_joint

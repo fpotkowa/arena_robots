@@ -1,4 +1,3 @@
-# prefix: "" because control.yaml and caps reference the unprefixed names.
 prefix: ""
 mounts:
   head:

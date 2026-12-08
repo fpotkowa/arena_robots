@@ -85,8 +85,5 @@ joint_group_position_controller:
       - position
       - velocity
 
-    # The JTC holds all 41 joints at the standing pose. A future bipedal sidecar
-    # (bipedal CHAMP) can stream just the 12 leg joints by setting
-    # allow_partial_joints_goal: true.
     allow_partial_joints_goal: true
     open_loop_control: true

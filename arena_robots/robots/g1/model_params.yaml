@@ -5,7 +5,6 @@ z_offset: 0.79
 mass:
   base_kg: 34.134
 sensors:
-  # order = assembly defaults render order (order-sensitive test!)
   - name: head_camera_info
     type: camera_info
     topic: ${namespace}/head_camera/camera_info
