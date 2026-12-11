@@ -86,4 +86,4 @@ joint_group_position_controller:
       - velocity
 
     allow_partial_joints_goal: true
-    open_loop_control: false
+    open_loop_control: true

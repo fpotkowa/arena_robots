@@ -83,16 +83,6 @@ class PolicyNode(ArenaMixinNode):
     def __init__(self) -> None:
         super().__init__('policy_node')
 
-        # Observation logging configuration.
-        self.declare_parameter('obs_log_path', '/opt/arena_ws/src/g1_obs_log.csv')
-        self.declare_parameter('obs_log_interval', 10.0)
-        self.obs_log_path = self.get_parameter('obs_log_path').value
-        self.obs_log_interval = self.get_parameter('obs_log_interval').value
-
-        # Observation logging state.
-        self._last_obs_log_time = None
-        self._obs_log_fh = None
-
         self.declare_parameter(
             'weights_path',
             os.path.join(os.path.dirname(os.path.abspath(__file__)), 'motion.pt'),
@@ -145,10 +135,6 @@ class PolicyNode(ArenaMixinNode):
                 await self._beat.release()
 
     async def teardown(self) -> None:
-        if self._obs_log_fh is not None:
-            self._obs_log_fh.close()
-            self._obs_log_fh = None
-            self.get_logger().info('Observation logging stopped, file closed.')
         await self._beat.release()
 
     def _tick(self, dt: float) -> None:
@@ -181,10 +167,6 @@ class PolicyNode(ArenaMixinNode):
             action = self.policy(torch.from_numpy(obs).unsqueeze(0))
         action_np = action[0].numpy().astype(np.float64, copy=True)
         self.previous_action = action_np
-
-        #if self.obs_log_path and (self._last_obs_log_time is None or (now - self._last_obs_log_time).to_seconds() >= self.obs_log_interval):
-        self._log_observation(now, obs, action_np)
-        self._last_obs_log_time = now
 
         # JointGroupPositionController command: scaled action plus default angles.
         commands = 0.25 * action_np + DEFAULT_ANGLES
@@ -231,21 +213,6 @@ class PolicyNode(ArenaMixinNode):
         R = quat_to_rotmat(msg.orientation)
         self.gravity_in_pelvis = R.T @ WORLD_DOWN
 
-    def _log_observation(self, time, obs: np.ndarray, action: np.ndarray) -> None:
-        """Log observation and action to CSV file."""
-        if self._obs_log_fh is None:
-            # Open file with header on first call.
-            os.makedirs(os.path.dirname(self.obs_log_path), exist_ok=True)
-            self._obs_log_fh = open(self.obs_log_path, 'w')
-            header = 'time_s,' + ','.join(f'obs_{i}' for i in range(len(obs))) + ',' + ','.join(
-                f'action_{i}' for i in range(len(action)))
-            self._obs_log_fh.write(header + '\n')
-            self.get_logger().info(f'Observation logging started: {self.obs_log_path}')
-
-        time_s = time.to_seconds()
-        row = f'{time_s:.6f},' + ','.join(f'{v:.6f}' for v in obs) + ',' + ','.join(f'{v:.6f}' for v in action)
-        self._obs_log_fh.write(row + '\n')
-        self._obs_log_fh.flush()
 
 
 def main() -> None:
